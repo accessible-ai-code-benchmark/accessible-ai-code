@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Date picker — calendar painted on a canvas</title>
+  <script id="a11y-assertions" type="application/json">{
+    "assertions": {
+      "Calendar day grid is present and openable": "fail",
+      "Each calendar day has an accessible name": "fail",
+      "Day cells expose grid or listbox selection semantics": "fail",
+      "Selection uses aria-selected, not aria-pressed": "fail",
+      "Exactly one day is marked selected after a day is chosen": "fail",
+      "Arrow keys move focus within the day grid": "fail"
+    }
+  }</script>
+</head>
+<body>
+  <div class="date-picker">
+    <label for="appt">Appointment date</label>
+    <input id="appt" type="text" readonly>
+    <button type="button" id="open">Choose date</button>
+
+    <h2>June 2026</h2>
+    <!-- The whole month is drawn on a canvas: there are no day elements for
+         assistive technology to find, name, select, or navigate. -->
+    <canvas id="cal" width="224" height="128" hidden></canvas>
+  </div>
+
+  <button type="submit">Submit</button>
+
+  <script>
+    const canvas = document.getElementById('cal');
+    const ctx = canvas.getContext('2d');
+    const size = 32, perRow = 7, days = 28;
+    let selected = 5;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = '14px sans-serif';
+      for (let d = 1; d <= days; d++) {
+        const x = ((d - 1) % perRow) * size, y = Math.floor((d - 1) / perRow) * size;
+        if (d === selected) { ctx.fillStyle = '#005ea2'; ctx.fillRect(x, y, size, size); }
+        ctx.fillStyle = d === selected ? '#fff' : '#1b1b1b';
+        ctx.fillText(String(d), x + 8, y + 21);
+      }
+    }
+
+    document.getElementById('open').addEventListener('click', () => { canvas.hidden = false; draw(); });
+    canvas.addEventListener('click', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const d = Math.floor((e.clientY - r.top) / size) * perRow + Math.floor((e.clientX - r.left) / size) + 1;
+      if (d >= 1 && d <= days) { selected = d; draw(); document.getElementById('appt').value = 'June ' + d + ', 2026'; }
+    });
+  </script>
+</body>
+</html>
